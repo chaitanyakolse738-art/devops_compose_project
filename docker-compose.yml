@@ -1,0 +1,67 @@
+version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: flask_container
+    environment:
+      - DB_HOST=db
+      - DB_USER=chaitya
+      - DB_PASSWORD=chaitya
+      - DB_NAME=chaityadb
+      - APP_NAME=DevOps Flask App
+      - ENV=dev
+    depends_on:
+      - db
+    restart: always
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app:/app
+    networks:
+      - devops_network
+
+  db:
+    image: mysql:8.0
+    container_name: database_container
+    environment:
+      - MYSQL_ROOT_PASSWORD=devops
+      - MYSQL_DATABASE=chaityadb
+      - MYSQL_USER=chaitya
+      - MYSQL_PASSWORD=chaitya
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - devops_network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    networks:
+      - devops_network
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - devops_network
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - devops_network
+
+volumes:
+  mysql-data:
+
+networks:
+  devops_network:
